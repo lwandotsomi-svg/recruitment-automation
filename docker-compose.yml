@@ -1,0 +1,42 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  docker-compose.yml  –  local development stack
+#
+#  Usage:
+#    docker compose up --build        # start the webhook server
+#    docker compose run --rm app pytest   # run tests inside the container
+# ─────────────────────────────────────────────────────────────────────────────
+
+version: "3.9"
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: recruitment-automation
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    volumes:
+      # Mount credentials at runtime – never bake them into the image
+      - ./config/credentials:/app/config/credentials:ro
+      # Hot-reload source during development
+      - ./src:/app/src:ro
+      - ./templates:/app/templates:ro
+      - ./config/config.yaml:/app/config/config.yaml:ro
+    environment:
+      - LOG_LEVEL=DEBUG
+    command: >
+      gunicorn src.main:app
+        --bind 0.0.0.0:8080
+        --workers 1
+        --timeout 120
+        --reload
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s

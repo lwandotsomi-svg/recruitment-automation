@@ -1,0 +1,45 @@
+# Core web framework (webhook server)
+flask==3.0.3
+gunicorn==22.0.0
+
+# Google APIs
+google-api-python-client==2.131.0
+google-auth==2.29.0
+google-auth-httplib2==0.2.0
+google-auth-oauthlib==1.2.0
+
+# CV Parsing
+pdfplumber==0.11.1
+python-docx==1.1.2
+
+# NLP / Scoring  (optional – improves keyword lemmatisation)
+# Set use_spacy: true in config.yaml to activate.
+# spaCy 3.8+ has Python 3.14 wheels; omit the pin to get the latest compatible version.
+spacy>=3.7.4
+
+# Email
+sendgrid==6.11.0
+
+# Templating
+jinja2==3.1.4
+
+# Config & Utilities
+pyyaml==6.0.1
+python-dotenv==1.0.1
+requests==2.31.0
+# httpx removed – not imported anywhere in the project
+
+# Scheduling / Time
+python-dateutil==2.9.0
+pytz==2024.1
+
+# Data handling
+# pandas removed – not used in the project
+
+# Cloud Functions (optional deployment)
+# functions-framework removed – project uses Gunicorn/Flask, not Cloud Functions
+
+# Testing
+pytest==8.2.0
+pytest-mock==3.14.0
+responses==0.25.3

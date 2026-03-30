@@ -1,0 +1,24 @@
+# Secrets & credentials – never bake into an image layer
+config/credentials/
+.env
+.env.*
+
+# Python artefacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Dev tooling
+.git/
+.gitignore
+.vscode/
+*.md
+docs/
+tests/

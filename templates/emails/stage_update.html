@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Application Update</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f5f5f5; margin: 0; padding: 0; }
+    .wrapper { max-width: 600px; margin: 40px auto; background: #fff;
+               border-radius: 8px; overflow: hidden;
+               box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+    .header { background: #1a1a2e; padding: 32px 40px; text-align: center; }
+    .header h1 { color: #fff; margin: 0; font-size: 22px; letter-spacing: .5px; }
+    .stage-badge {
+      display: inline-block; background: #1a73e8; color: #fff;
+      padding: 6px 18px; border-radius: 20px; font-size: 14px;
+      font-weight: bold; margin: 16px 0;
+    }
+    .body { padding: 36px 40px; color: #333; line-height: 1.7; }
+    .body h2 { color: #1a1a2e; margin-top: 0; }
+
+    /* Scheduling-specific slots section */
+    .slots-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    .slots-table th { background: #1a1a2e; color: #fff; padding: 10px 14px;
+                      text-align: left; font-size: 13px; }
+    .slots-table td { padding: 10px 14px; border-bottom: 1px solid #eee;
+                      font-size: 14px; }
+    .slots-table tr:last-child td { border-bottom: none; }
+    .confirm-btn {
+      display: inline-block; padding: 8px 18px; background: #1a73e8;
+      color: #fff !important; text-decoration: none; border-radius: 4px;
+      font-size: 13px; font-weight: bold;
+    }
+
+    .footer { background: #f0f0f0; padding: 16px 40px;
+              font-size: 12px; color: #888; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="header">
+      <h1>Application Status Update</h1>
+    </div>
+    <div class="body">
+      <h2>Hi {{ name }},</h2>
+
+      <p>
+        We have an update on your application for the
+        <strong>{{ position }}</strong> role.
+      </p>
+
+      <p>Your application has moved to:</p>
+      <div style="text-align:center;">
+        <span class="stage-badge">{{ stage }}</span>
+      </div>
+
+      {# ── Interview scheduling: custom slots ──────────────────────────── #}
+      {% if stage == "Interview Scheduling" and slots is defined and not use_calendly %}
+      <p>
+        Great news — you've been invited to an interview! Please select your
+        preferred time slot from the options below and we'll confirm your booking.
+      </p>
+      <table class="slots-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Date &amp; Time</th>
+            <th>Confirm</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for slot in slots %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ slot.label }}</td>
+            <td>
+              <a href="{{ confirm_base_url }}?candidate_id={{ candidate_id }}&slot_start={{ slot.start | urlencode }}"
+                 class="confirm-btn">Select</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p style="font-size:13px; color:#666;">
+        Slots are shown in {{ timezone }} time. If none of these work for you,
+        please reply and we will find an alternative.
+      </p>
+
+      {# ── Interview scheduling: Calendly ──────────────────────────────── #}
+      {% elif stage == "Interview Scheduling" and use_calendly and scheduling_link is defined %}
+      <p>
+        Great news — you've been invited to an interview! Please use the link
+        below to book a time that suits you.
+      </p>
+      <p style="text-align:center;">
+        <a href="{{ scheduling_link }}" style="
+          display:inline-block; padding:14px 32px; background:#1a73e8;
+          color:#fff; text-decoration:none; border-radius:6px; font-weight:bold;">
+          Book Your Interview Slot
+        </a>
+      </p>
+
+      {# ── Generic stage update ─────────────────────────────────────────── #}
+      {% else %}
+      <p>
+        We will be in touch with the next steps shortly. Thank you for your
+        patience throughout this process.
+      </p>
+      {% endif %}
+
+      <p>
+        If you have any questions, please don't hesitate to reach out.
+      </p>
+      <p>
+        Kind regards,<br/>
+        <strong>Lwando Tsomi</strong><br/>
+        Talent Team
+      </p>
+    </div>
+    <div class="footer">
+      This is an automated message. Reply for assistance.
+    </div>
+  </div>
+</body>
+</html>

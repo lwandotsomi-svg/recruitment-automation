@@ -1,0 +1,173 @@
+# ─────────────────────────────────────────────
+#  Recruitment Automation – Central Config
+#  Copy this file to config.yaml and fill in
+#  your own values. Never commit secrets.
+# ─────────────────────────────────────────────
+
+app:
+  name: "Recruitment Automation System"
+  author: "Lwando Tsomi"
+  version: "1.0.0"
+  debug: false
+  port: 8080
+  secret_key: "${APP_SECRET_KEY}"   # set in .env
+  base_url: "${APP_BASE_URL}"        # e.g. https://your-cloud-run-url.run.app
+
+# ── Google APIs ───────────────────────────────
+google:
+  credentials_file: "config/credentials/google_service_account.json"
+  token_file: "config/credentials/google_token.json"
+  scopes:
+    - "https://www.googleapis.com/auth/spreadsheets"
+    - "https://www.googleapis.com/auth/calendar"
+    - "https://www.googleapis.com/auth/drive.readonly"
+    - "https://www.googleapis.com/auth/gmail.send"
+
+# ── Google Sheets Pipeline Tracker ───────────
+sheets:
+  spreadsheet_id: "${SHEETS_SPREADSHEET_ID}"
+  pipeline_sheet: "Pipeline"
+  config_sheet: "Config"
+  columns:
+    - "Candidate ID"
+    - "Name"
+    - "Email"
+    - "Phone"
+    - "LinkedIn"
+    - "Position"
+    - "Source"
+    - "Applied Date"
+    - "CV URL"
+    - "Screening Score"
+    - "Screening Status"
+    - "Assessment Score"
+    - "Assessment Status"
+    - "Assessment Sent Date"
+    - "Interview Date"
+    - "Interviewer"
+    - "Interview Status"
+    - "Feedback"
+    - "Overall Stage"
+    - "Notes"
+    - "Last Updated"
+
+# ── Google Calendar ───────────────────────────
+calendar:
+  calendar_id: "${GOOGLE_CALENDAR_ID}"   # e.g. primary or a shared team calendar
+  interview_duration_minutes: 60
+  buffer_minutes: 15
+  timezone: "Africa/Johannesburg"
+  reminder_hours_before: 24
+  working_hours:
+    start: "09:00"
+    end: "17:00"
+  working_days: [0, 1, 2, 3, 4]          # 0=Monday … 4=Friday
+
+# ── Email ─────────────────────────────────────
+email:
+  provider: "sendgrid"                    # "sendgrid" | "gmail"
+  sendgrid_api_key: "${SENDGRID_API_KEY}"
+  from_name: "Lwando Tsomi – Talent Team"
+  from_address: "${EMAIL_FROM_ADDRESS}"
+  reply_to: "${EMAIL_REPLY_TO}"
+  templates_dir: "templates/emails"
+
+# ── CV Screening ──────────────────────────────
+screening:
+  pass_threshold: 60                      # minimum score (0-100) to advance
+  rejection_threshold: 30                 # below this send immediate rejection
+  keyword_weights:                        # define per-role keyword sets in roles section
+    exact_match: 2
+    partial_match: 1
+  use_spacy: false                        # true → spaCy NLP (install spacy + en_core_web_sm); false → fast plain matching
+  spacy_model: "en_core_web_sm"
+  max_cv_size_mb: 10
+
+# ── Assessment ────────────────────────────────
+assessment:
+  pass_threshold: 65
+  deadline_days: 3                        # days candidate has to complete assessment
+  typeform_base_url: "${TYPEFORM_BASE_URL}"
+  typeform_api_key: "${TYPEFORM_API_KEY}"
+
+# ── Scheduling (Calendly optional) ───────────
+scheduling:
+  use_calendly: false                     # true → send Calendly link instead of custom flow
+  calendly_api_key: "${CALENDLY_API_KEY}"
+  calendly_event_url: "${CALENDLY_EVENT_URL}"
+
+# ── Webhook Security ──────────────────────────
+webhooks:
+  typeform_secret: "${TYPEFORM_WEBHOOK_SECRET}"
+  calendly_secret: "${CALENDLY_WEBHOOK_SECRET}"
+
+# ── Roles & Keyword Profiles ─────────────────
+# Add one block per open role you are hiring for.
+roles:
+  software_engineer:
+    title: "Software Engineer"
+    must_have:
+      - "Python"
+      - "software development"
+      - "version control"
+    nice_to_have:
+      - "Django"
+      - "FastAPI"
+      - "Flask"
+      - "REST API"
+      - "Docker"
+      - "Kubernetes"
+      - "AWS"
+      - "CI/CD"
+      - "TDD"
+    experience_keywords:
+      - "years of experience"
+      - "yr experience"
+    min_experience_years: 3
+    assessment_form_id: "${ASSESSMENT_FORM_SE}"
+
+  data_analyst:
+    title: "Data Analyst"
+    must_have:
+      - "SQL"
+      - "data analysis"
+      - "Excel"
+    nice_to_have:
+      - "Python"
+      - "Tableau"
+      - "Power BI"
+      - "pandas"
+      - "statistics"
+      - "machine learning"
+    experience_keywords:
+      - "years of experience"
+    min_experience_years: 2
+    assessment_form_id: "${ASSESSMENT_FORM_DA}"
+
+  project_manager:
+    title: "Project Manager"
+    must_have:
+      - "project management"
+      - "stakeholder"
+    nice_to_have:
+      - "PMP"
+      - "Agile"
+      - "Scrum"
+      - "JIRA"
+      - "risk management"
+      - "budget"
+    experience_keywords:
+      - "years of experience"
+    min_experience_years: 4
+    assessment_form_id: "${ASSESSMENT_FORM_PM}"
+
+# ── Notifications ─────────────────────────────
+notifications:
+  slack_webhook_url: "${SLACK_WEBHOOK_URL}"
+  notify_on:
+    - "new_application"
+    - "screening_pass"
+    - "screening_fail"
+    - "assessment_pass"
+    - "interview_scheduled"
+    - "offer_stage"
